@@ -2,7 +2,7 @@
 
 Uma linguagem de programação esotérica que **vomita caracteres**.
 
-As regras foram criadas por ElFísico, enquanto o interpretador foi criado pela IA Claude.
+As regras foram criadas por ElFísico, enquanto o interpretador e o site foram criados pela IA Claude.
 
 O programa é uma sequência de símbolos que mexe em um **vector** (como o `std::vector` do C++): uma lista de células que pode crescer e encolher, com um cursor apontando para a célula atual.
 
