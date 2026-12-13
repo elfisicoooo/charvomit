@@ -42,18 +42,14 @@ python3 charvomit.py exemplos/contagem.chrvmt
 
 ## Exemplos
 
-**Contagem regressiva** (`exemplos/contagem.chrvmt`): lê `n` e imprime `n, n-1, ..., 1`.
+**Contagem regressiva**: lê `n` e imprime `n, n-1, ..., 1`.
 
 ```
 ?{*-}
 ```
 
-**Soma de dois números** (`exemplos/soma.chrvmt`):
+**Soma de dois números**:
 
 ```
 ?O>?{-<+>}<*
 ```
-
-**Nome!** (`exemplos/nome.chrvmt`): usa o `!` para imprimir texto de verdade.
-
-Outros em [`exemplos/`](exemplos/).
