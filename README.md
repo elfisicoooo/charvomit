@@ -16,8 +16,8 @@ Arquivos de código usam a extensão **`.chrvmt`**.
 | `-` | subtrai 1 da célula atual | `v[i]--` |
 | `>` | move o cursor para a direita | `i++` |
 | `<` | move o cursor para a esquerda | `i--` |
-| `O` | adiciona uma célula com valor 0 no fim do vector | `v.push_back(0)` |
-| `o` | remove a última célula do vector | `v.pop_back()` |
+| `O` (Letra "O" maiúscula)| adiciona uma célula com valor 0 no fim do vector | `v.push_back(0)` |
+| `o` (Letra "O" minúscula) | remove a última célula do vector | `v.pop_back()` |
 | `*` | imprime o valor da célula atual como **número** | `cout << v[i] << " "` |
 | `!` | imprime o valor da célula atual como **caractere** (tabela ASCII/Unicode) | `cout << (char)v[i]` |
 | `?` | lê um número inteiro e guarda na célula atual | `cin >> v[i]` |
@@ -37,19 +37,34 @@ Arquivos de código usam a extensão **`.chrvmt`**.
 Precisa de Python 3.
 
 ```
-python3 charvomit.py exemplos/contagem.chrvmt
+python3 charvomit.py nome_do_programa.chrvmt
 ```
 
-## Exemplos
+## Exemplo simples e Programa "Hello, World!"
 
-**Contagem regressiva**: lê `n` e imprime `n, n-1, ..., 1`.
+- Exemplo simples: Lê um inteiro e retorna o triplo:
 
-```
-?{*-}
-```
-
-**Soma de dois números**:
-
-```
-?O>?{-<+>}<*
-```
+  ```
+  ?O{->+++<}>*
+  ```
+  
+- Hello, World!
+  
+  ```
+  O
+  ++++++++++{>+++++++<-}>
+  ++!
+  +++++++++++++++++++++++++++++!
+  +++++++!
+  !
+  +++!
+  -------------------------------------------------------------------!
+  ------------!
+  +++++++++++++++++++++++++++++++++++++++++++++++++++++++!
+  ++++++++++++++++++++++++!
+  +++!
+  ------!
+  --------!
+  -------------------------------------------------------------------!
+  -----------------------!
+  ```
