@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CharVomit online</title>
+<meta name="claude:search" content="Interpretador online da CharVomit, uma linguagem de programação esotérica que vomita caracteres. A pessoa escreve ou cola código com símbolos como + - &lt; &gt; O o * ! ? { } [ ], usa um teclado de símbolos na tela, informa os números de entrada e clica em Rodar para ver a saída e o vector. Visual verde-bile e rosa-amora, com tema claro e escuro. Parecido com um playground de Brainfuck.">
+<style>
+:root{--bg:#ECEFDD;--panel:#F7F8EE;--ink:#20250F;--mute:#5E6648;--line:#C9D0AE;--key:#DDE3C2;--accent:#A8245F;--accent-ink:#fff;--err:#A3201B;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171A10;--panel:#20241A;--ink:#E9EDD6;--mute:#A3AB86;--line:#3A4128;--key:#2D3322;--accent:#F08AB8;--accent-ink:#2A0A18;--err:#FF8F86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171A10;--panel:#20241A;--ink:#E9EDD6;--mute:#A3AB86;--line:#3A4128;--key:#2D3322;--accent:#F08AB8;--accent-ink:#2A0A18;--err:#FF8F86;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Trebuchet MS",system-ui,sans-serif}
+.mono,textarea,pre,.key,.cell{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0;font-size:2rem;letter-spacing:-.02em}
+.sub{margin:4px 0 20px;color:var(--mute)}
+.grid{display:grid;gap:16px}
+@media(min-width:760px){.grid{grid-template-columns:1.1fr .9fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+label,.lab{display:block;font-weight:600;margin:0 0 6px}
+textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:15px;line-height:1.4;resize:vertical}
+textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#code{min-height:210px;white-space:pre;overflow:auto}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.key{min-width:42px;height:42px;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;background:var(--key);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.key:active{transform:translateY(2px);border-bottom-width:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--key);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.run{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip:hover{background:var(--key)}
+#input{min-height:46px;margin-bottom:12px}
+pre#out{margin:0;min-height:120px;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:15px}
+pre#out:empty::before{content:"A saída aparece aqui.";color:var(--mute)}
+#status{margin:10px 0;min-height:1.5em;color:var(--mute)}
+#status.err{color:var(--err);font-weight:600}
+.tape{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.cell{flex:none;min-width:48px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg)}
+.cell small{display:block;color:var(--mute);font-size:11px}
+.cell.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+td:first-child{white-space:nowrap}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>CharVomit 🤮</h1>
+<p class="sub">Escreva o código, informe os números de entrada e veja o que a linguagem vomita.</p>
+<div class="grid">
+<section class="card">
+<div class="lab">Exemplos</div>
+<div class="row" id="examples" style="margin-bottom:12px"></div>
+<label for="code">Código</label>
+<textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Toque nas teclas abaixo ou digite. Exemplo: +++*"></textarea>
+<div class="keys" id="keys" aria-label="Teclado de símbolos"></div>
+<label for="input">Entrada (números lidos pelo ?)</label>
+<textarea id="input" spellcheck="false" placeholder="Ex.: 5   ou   3 4"></textarea>
+<div class="row"><button class="btn run" id="run">Rodar</button><button class="btn" id="clear">Limpar tudo</button></div>
+</section>
+<section class="card">
+<div class="lab">Saída</div>
+<pre id="out" aria-live="polite"></pre>
+<div id="status" aria-live="polite"></div>
+<div class="lab">Vector no final</div>
+<div class="tape" id="tape"></div>
+</section>
+</div>
+<details>
+<summary>Tabela de símbolos</summary>
+<div class="tw"><table>
+<tr><td class="mono">+ -</td><td>soma ou subtrai 1 da célula atual</td></tr>
+<tr><td class="mono">&gt; &lt;</td><td>move o cursor para a direita ou para a esquerda</td></tr>
+<tr><td class="mono">O</td><td>letra O maiúscula: adiciona uma célula 0 no fim do vector</td></tr>
+<tr><td class="mono">o</td><td>letra o minúscula: remove a última célula</td></tr>
+<tr><td class="mono">*</td><td>imprime a célula atual como número</td></tr>
+<tr><td class="mono">!</td><td>imprime a célula atual como caractere</td></tr>
+<tr><td class="mono">?</td><td>lê um número inteiro da entrada e guarda na célula atual</td></tr>
+<tr><td class="mono">{ }</td><td>repete o bloco enquanto a célula atual for diferente de 0</td></tr>
+<tr><td class="mono">[ ]</td><td>executa o bloco uma vez se a célula atual for diferente de 0</td></tr>
+</table></div>
+<p class="sub">O vector começa com uma célula 0. Não existem comentários: o que não é símbolo é ignorado.</p>
+</details>
+</div>
+<script>
+//CORE-START
+const SYM=new Set("+-<>Oo*!?{}[]"),CLOSE={"{":"}","[":"]"};
+function compile(src){
+  const ops=[],pos=[];
+  src.split(/\r?\n/).forEach((ln,n)=>{let c=0;for(const ch of ln){c++;if(SYM.has(ch)){ops.push(ch);pos.push([n+1,c]);}}});
+  const pairs={},st=[];
+  ops.forEach((ch,i)=>{
+    if(CLOSE[ch]){st.push(i);}
+    else if(ch==="}"||ch==="]"){
+      const [l,c]=pos[i];
+      if(!st.length)throw new Error(`“${ch}” sem abertura (linha ${l}, coluna ${c})`);
+      const j=st.pop();
+      if(CLOSE[ops[j]]!==ch)throw new Error(`“${ch}” não fecha “${ops[j]}” (linha ${l}, coluna ${c})`);
+      pairs[i]=j;pairs[j]=i;
+    }
+  });
+  if(st.length){const k=st[st.length-1],[l,c]=pos[k];throw new Error(`“${ops[k]}” nunca foi fechado (linha ${l}, coluna ${c})`);}
+  return {ops,pos,pairs};
+}
+function execute(src,inputText){
+  const res={out:"",tape:[0n],cur:0,error:null,steps:0};
+  let prog;
+  try{prog=compile(src);}catch(e){res.error=e.message;return res;}
+  const {ops,pos,pairs}=prog,tape=res.tape;
+  const toks=inputText.split(/\s+/).filter(Boolean);
+  let ti=0,cur=0,i=0,steps=0,lastNum=false;
+  const MAX_STEPS=3000000,MAX_OUT=100000;
+  const fail=m=>{const [l,c]=pos[i];return new Error(`${m} (linha ${l}, coluna ${c})`);};
+  try{
+    while(i<ops.length){
+      if(++steps>MAX_STEPS)throw fail("passou de 3 milhões de passos, talvez seja um loop infinito");
+      const ch=ops[i];
+      if(ch==="+")tape[cur]+=1n;
+      else if(ch==="-")tape[cur]-=1n;
+      else if(ch===">"){if(cur+1>=tape.length)throw fail("o cursor saiu do vector pela direita (use O para criar uma célula)");cur++;}
+      else if(ch==="<"){if(cur===0)throw fail("o cursor saiu do vector pela esquerda");cur--;}
+      else if(ch==="O")tape.push(0n);
+      else if(ch==="o"){if(tape.length===1)throw fail("o vector não pode ficar vazio");tape.pop();if(cur>=tape.length)cur=tape.length-1;}
+      else if(ch==="*"){res.out+=tape[cur]+" ";lastNum=true;}
+      else if(ch==="!"){const v=tape[cur];if(v<0n||v>0x10FFFFn)throw fail(`o valor ${v} não é um caractere válido`);res.out+=String.fromCodePoint(Number(v));lastNum=false;}
+      else if(ch==="?"){if(ti>=toks.length)throw fail("a entrada acabou, mas o programa pediu outro número");const t=toks[ti++];if(!/^[+-]?\d+$/.test(t))throw fail(`“${t}” não é um número inteiro`);tape[cur]=BigInt(t);}
+      else if(ch==="{"||ch==="["){if(tape[cur]===0n)i=pairs[i];}
+      else if(ch==="}"){if(tape[cur]!==0n)i=pairs[i];}
+      if(res.out.length>MAX_OUT)throw fail("a saída ficou grande demais");
+      i++;
+    }
+    if(lastNum)res.out+="\n";
+  }catch(e){res.error=e.message;}
+  res.cur=cur;res.steps=steps;return res;
+}
+//CORE-END
+const HELLO="O\n++++++++++{>+++++++<-}>\n++!\n+++++++++++++++++++++++++++++!\n+++++++!\n!\n+++!\n-------------------------------------------------------------------!\n------------!\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++!\n++++++++++++++++++++++++!\n+++!\n------!\n--------!\n-------------------------------------------------------------------!\n-----------------------!";
+const EX=[
+  ["Hello, World!",HELLO,""],
+  ["Contagem regressiva","?{*-}","5"],
+  ["Soma","?O>?{-<+>}<*","3 4"],
+  ["Vector 1 2 3 4","+O>++O>+++O>++++\n<<<*>*>*>*",""]
+];
+const KEYS=[["+","soma 1"],["-","subtrai 1"],[">","cursor para a direita"],["<","cursor para a esquerda"],["O","adiciona célula"],["o","remove célula"],["*","imprime número"],["!","imprime caractere"],["?","lê número"],["{","abre laço"],["}","fecha laço"],["[","abre condicional"],["]","fecha condicional"],["⏎","nova linha"]];
+const $=id=>document.getElementById(id);
+const code=$("code"),input=$("input");
+function ins(s){code.setRangeText(s,code.selectionStart,code.selectionEnd,"end");code.focus();}
+KEYS.forEach(([k,t])=>{
+  const b=document.createElement("button");
+  b.className="key";b.type="button";b.textContent=k;b.title=t;b.setAttribute("aria-label",t);
+  b.addEventListener("pointerdown",e=>e.preventDefault());
+  b.addEventListener("click",()=>ins(k==="⏎"?"\n":k));
+  $("keys").appendChild(b);
+});
+EX.forEach(([n,c,i])=>{
+  const b=document.createElement("button");
+  b.className="chip";b.type="button";b.textContent=n;
+  b.addEventListener("click",()=>{code.value=c;input.value=i;render(execute(c,i));});
+  $("examples").appendChild(b);
+});
+function render(r){
+  $("out").textContent=r.out;
+  const s=$("status");
+  if(r.error){s.className="err";s.textContent="Erro: "+r.error;}
+  else{s.className="";s.textContent=`Pronto, ${r.steps} passos.`;}
+  const t=$("tape");t.textContent="";
+  r.tape.slice(0,60).forEach((v,idx)=>{
+    const d=document.createElement("div");d.className="cell"+(idx===r.cur?" cur":"");
+    d.textContent=String(v);
+    const sm=document.createElement("small");sm.textContent=idx;d.appendChild(sm);
+    t.appendChild(d);
+  });
+  if(r.tape.length>60){const m=document.createElement("div");m.className="cell";m.textContent="…";t.appendChild(m);}
+}
+$("run").addEventListener("click",()=>render(execute(code.value,input.value)));
+$("clear").addEventListener("click",()=>{code.value="";input.value="";$("out").textContent="";$("status").textContent="";$("tape").textContent="";code.focus();});
+code.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){e.preventDefault();$("run").click();}});
+</script>
+</body>
+</html>
