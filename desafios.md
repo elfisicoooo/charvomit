@@ -50,12 +50,12 @@ Leia `n` e imprima `1 + 2 + ... + n`.
 | `0` | `0` |
 
 ### 6. Par ou ímpar (difícil)
-Leia `n` e imprima `0` se ele for par ou `1` se for ímpar.
+Leia `n` e imprima `2` se ele for par ou `1` se for ímpar.
 
 | Entrada | Saída |
 |---|---|
-| `0` | `0` |
-| `4` | `0` |
+| `0` | `2` |
+| `4` | `2` |
 | `7` | `1` |
 
 ### 7. A escada (chefão)
